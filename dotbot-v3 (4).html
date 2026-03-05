@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>.bot! — Autonomia Operacional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+<style>
+/* ═══════════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════════ */
+:root {
+  --black:     #0A0A0A;
+  --black2:    #0f0f0f;
+  --surface:   #111;
+  --border:    rgba(255,255,255,0.05);
+  --green:     #00FF88;
+  --green2:    #00C853;
+  --green-hi:  #39ffaa;
+  --green-dim: rgba(0,255,136,0.06);
+  --green-glow:rgba(0,255,136,0.45);
+  --white:     #FAFAFA;
+  --sub:       #666;
+  --muted:     #333;
+
+  --display: 'Bebas Neue', cursive;
+  --body:    'DM Sans', sans-serif;
+  --mono:    'DM Mono', monospace;
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior: auto; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  cursor: none;
+}
+
+/* ═══════════════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════════════ */
+#cursor {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .2s, height .2s, background .2s;
+  box-shadow: 0 0 16px var(--green-glow);
+}
+#cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(0,255,136,0.35);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: transform .12s ease, width .25s, height .25s, opacity .25s;
+}
+body:has(a:hover) #cursor,
+body:has(button:hover) #cursor { width: 14px; height: 14px; }
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring { width: 56px; height: 56px; border-color: rgba(0,255,136,0.6); }
+
+/* ═══════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--green2); }
+
+::selection { background: rgba(0,255,136,0.15); color: var(--green); }
+
+/* ═══════════════════════════════════════════════
+   NOISE OVERLAY
+═══════════════════════════════════════════════ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* ═══════════════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════════════ */
+/* ── NAV FLUTUANTE ── */
+nav {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  width: calc(100% - 64px);
+  max-width: 860px;
+  pointer-events: none;
+}
+.nav-inner {
+  pointer-events: all;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 10px 0 20px;
+  background: rgba(10,10,10,0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(0,255,136,0.04),
+    0 8px 32px rgba(0,0,0,0.45),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  transition: border-color .3s, box-shadow .3s;
+  position: relative;
+  overflow: hidden;
+}
+/* linha verde no topo */
+.nav-inner::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 20%; right: 20%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(0,255,136,0.5), transparent);
+  border-radius: 99px;
+}
+/* brilho suave ao scrollar */
+nav.scrolled .nav-inner {
+  border-color: rgba(0,255,136,0.12);
+  box-shadow:
+    0 0 0 1px rgba(0,255,136,0.08),
+    0 8px 40px rgba(0,0,0,0.6),
+    0 0 60px rgba(0,255,136,0.04),
+    inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+.logo {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--white);
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+.logo em { color: var(--green); font-style: normal; }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-link {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.45);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: 8px;
+  position: relative;
+  transition: color .2s, background .2s;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 1px;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  transition: width .25s ease;
+  border-radius: 99px;
+}
+.nav-link:hover {
+  color: var(--white);
+  background: rgba(255,255,255,0.04);
+}
+.nav-link:hover::after { width: 60%; }
+
+.nav-cta {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #000;
+  background: var(--green);
+  border: none;
+  padding: 9px 20px;
+  border-radius: 8px;
+  cursor: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  margin-left: 6px;
+  box-shadow: 0 0 20px rgba(0,255,136,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+  transition: box-shadow .2s, background .2s, transform .15s;
+  position: relative;
+  overflow: hidden;
+}
+/* shimmer no CTA */
+.nav-cta::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transform: skewX(-20deg);
+  transition: left .5s ease;
+}
+.nav-cta:hover::before { left: 160%; }
+.nav-cta:hover {
+  background: var(--green-hi);
+  box-shadow: 0 0 36px rgba(0,255,136,0.6), inset 0 1px 0 rgba(255,255,255,0.25);
+  transform: translateY(-1px);
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: none;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  width: 24px; height: 1px;
+  background: var(--white);
+  display: block;
+  transition: .2s;
+}
+
+/* ═══════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════ */
+#hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 120px 48px 80px;
+  z-index: 1;
+}
+
+/* Scan line effect */
+#hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+#grid-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+/* Hero logo */
+.hero-logo {
+  margin-bottom: 48px;
+  display: flex;
+  justify-content: center;
+}
+#logo-svg {
+  width: clamp(260px, 38vw, 520px);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 0 28px rgba(0,200,136,0.18));
+}
+
+.hero-headline {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(2rem, 5vw, 4.2rem);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--white);
+  margin-bottom: 0;
+  text-align: center;
+  font-weight: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.headline-static {
+  display: block;
+}
+.typewriter-line {
+  display: block;
+}
+.typewriter-word {
+  color: var(--green);
+  text-shadow: 0 0 40px rgba(0,255,136,0.4);
+  display: inline;
+}
+.typewriter-cursor {
+  color: var(--green);
+  font-weight: 300;
+  animation: cursor-blink 0.75s step-end infinite;
+  margin-left: 1px;
+  display: inline;
+}
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* Status bar */
+.status-bar {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 48px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--sub);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--muted);
+  padding: 7px 14px;
+  border-radius: 2px;
+}
+.status-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: blink 1.4s infinite;
+}
+@keyframes blink {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+
+
+
+.hero-sub {
+  max-width: 520px;
+  text-align: center;
+}
+.hero-sub p {
+  font-size: 1rem;
+  color: var(--sub);
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: 32px;
+  text-align: center;
+}
+.hero-sub p strong { color: var(--white); font-weight: 500; }
+.hero-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--green);
+  color: #000;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 15px 32px;
+  border-radius: 2px;
+  border: none;
+  cursor: none;
+  text-decoration: none;
+  box-shadow: 0 0 40px rgba(0,255,136,0.35), 0 0 80px rgba(0,255,136,0.1);
+  transition: box-shadow .2s, background .2s, transform .2s;
+}
+.btn-primary:hover {
+  background: var(--green-hi);
+  box-shadow: 0 0 60px rgba(0,255,136,0.6), 0 0 120px rgba(0,255,136,0.2);
+  transform: translateY(-1px);
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  color: var(--sub);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 15px 32px;
+  border-radius: 2px;
+  border: 1px solid var(--muted);
+  cursor: none;
+  text-decoration: none;
+  transition: border-color .2s, color .2s;
+}
+.btn-secondary:hover {
+  border-color: rgba(0,255,136,0.3);
+  color: var(--green);
+}
+
+/* Right: floating metrics */
+.hero-metrics {
+  display: none;
+}
+.metric-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  transition: border-color .2s, background .2s;
+  border-radius: 2px;
+}
+.metric-row:hover {
+  border-color: var(--border);
+  background: rgba(255,255,255,0.01);
+}
+.metric-key {
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  width: 140px;
+}
+.metric-val {
+  font-size: 0.8rem;
+  color: var(--green);
+  font-weight: 500;
+}
+.metric-bar {
+  width: 80px;
+  height: 1px;
+  background: var(--muted);
+  position: relative;
+  overflow: hidden;
+}
+.metric-bar-fill {
+  position: absolute;
+  top: 0; left: 0; height: 100%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: bar-pulse 3s ease-in-out infinite;
+}
+@keyframes bar-pulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+
+/* Scroll hint */
+.scroll-hint {
+  position: absolute;
+  bottom: 36px;
+  left: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  z-index: 2;
+}
+.scroll-hint-line {
+  width: 40px; height: 1px;
+  background: linear-gradient(to right, var(--green), transparent);
+  animation: line-grow 2s ease-in-out infinite;
+}
+@keyframes line-grow {
+  0%,100% { width: 40px; opacity: 0.5; }
+  50%      { width: 60px; opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════
+   MARQUEE
+═══════════════════════════════════════════════ */
+.marquee-wrap {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  padding: 18px 0;
+  background: var(--surface);
+  position: relative;
+  z-index: 2;
+}
+.marquee-track {
+  display: flex;
+  gap: 0;
+  white-space: nowrap;
+  animation: marquee-scroll 28s linear infinite;
+}
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 40px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.marquee-item strong { color: var(--white); font-weight: 500; }
+.marquee-sep {
+  color: var(--green);
+  opacity: 0.5;
+  font-size: 0.5rem;
+}
+
+/* ═══════════════════════════════════════════════
+   SECTIONS SHARED
+═══════════════════════════════════════════════ */
+.section {
+  padding: 160px 48px;
+  position: relative;
+  z-index: 2;
+  background: var(--black);
+}
+.section-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.label {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--green);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.arch-header .label { justify-content: center; }
+.label::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+.display-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(3.5rem, 8vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  color: var(--white);
+}
+.display-title .green { color: var(--green); }
+.display-title .outline {
+  -webkit-text-stroke: 1px rgba(255,255,255,0.15);
+  color: transparent;
+}
+/* Palavra central animada — ver .glitch-word */
+
+/* ═══════════════════════════════════════════════
+   IMPACT / STATS
+═══════════════════════════════════════════════ */
+#impact {
+  padding: 0;
+  background: var(--black);
+  position: relative;
+  z-index: 2;
+}
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  border-left: 1px solid var(--border);
+}
+.impact-cell {
+  padding: 72px 36px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  transition: background .3s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.impact-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 100%, rgba(0,255,136,0.05) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.impact-cell:hover { background: rgba(0,255,136,0.02); }
+.impact-cell:hover::before { opacity: 1; }
+
+.impact-number {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(2.8rem, 5vw, 5rem);
+  color: var(--green);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 40px rgba(0,255,136,0.3);
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.impact-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.impact-desc {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.52);
+  margin-top: 8px;
+  line-height: 1.55;
+  min-height: 3.1em;
+}
+.impact-index {
+  position: absolute;
+  top: 20px; right: 24px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+/* ═══════════════════════════════════════════════
+   FEATURES
+═══════════════════════════════════════════════ */
+#features .section-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 960px;
+  margin: 0 auto;
+}
+.features-left {
+  width: 100%;
+  margin-bottom: 72px;
+}
+.features-left .label {
+  justify-content: center;
+}
+.features-left .display-title {
+  margin-bottom: 20px;
+}
+.features-left p {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.7;
+  font-weight: 300;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ── Shatter: "destruir" ── */
+.shatter-container {
+  position: relative;
+  display: inline-block;
+  perspective: 800px;
+}
+.shatter-original {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--green);
+  display: inline-block;
+  filter: drop-shadow(0 0 14px rgba(0,255,136,0.6));
+}
+
+/* ── Cards de capacidade ── */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  background: var(--border);
+  border: 1px solid var(--border);
+  width: 100%;
+}
+.feat-card {
+  background: var(--black);
+  padding: 40px 32px;
+  transition: background .25s;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.feat-card:nth-child(3n) { border-right: none; }
+.feat-card:nth-last-child(-n+3) { border-bottom: none; }
+.feat-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--green), transparent);
+  transform: scaleX(0);
+  transition: transform .35s ease;
+}
+.feat-card:hover { background: rgba(0,255,136,0.025); }
+.feat-card:hover::after { transform: scaleX(1); }
+.feat-card:hover .feat-icon {
+  box-shadow: 0 0 28px rgba(0,255,136,0.2);
+  border-color: rgba(0,255,136,0.2);
+}
+.feat-icon {
+  width: 40px; height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  transition: .25s;
+  flex-shrink: 0;
+}
+.feat-icon svg {
+  width: 18px; height: 18px;
+  stroke: var(--green);
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.feat-number {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+.feat-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  color: var(--white);
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1;
+}
+.feat-desc {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.52);
+  line-height: 1.65;
+  font-weight: 300;
+  min-height: 4.95em;
+}
+
+/* ═══════════════════════════════════════════════
+   ARCHITECTURE
+═══════════════════════════════════════════════ */
+#arch {
+  background: var(--surface);
+  position: relative;
+  z-index: 2;
+}
+.arch-header {
+  text-align: center;
+  margin-bottom: 72px;
+}
+.arch-header .display-title { margin-bottom: 16px; }
+.arch-robot-wrap {
+  width: 100%;
+  max-width: 500px;
+  margin: 16px auto 0;
+  overflow: hidden;
+}
+.arch-robot-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.arch-header p {
+  font-size: 0.9rem;
+  color: var(--sub);
+  font-weight: 300;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ── Grid bento-style ── */
+.arch-flow {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  grid-template-rows: auto auto;
+  gap: 16px;
+  position: relative;
+}
+
+.arch-step {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px;
+  padding: 40px 36px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .3s, background .3s, transform .25s;
+  display: flex;
+  flex-direction: column;
+}
+.arch-step::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: radial-gradient(circle at 0% 100%, rgba(0,255,136,0.06) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.arch-step:hover {
+  border-color: rgba(0,255,136,0.2);
+  background: rgba(0,255,136,0.03);
+  transform: translateY(-2px);
+}
+.arch-step:hover::before { opacity: 1; }
+
+/* Card 1 — pequeno, canto sup esq */
+.arch-step:nth-child(1) { grid-column: 1; grid-row: 1; }
+/* Card 2 — grande, canto sup dir */
+.arch-step:nth-child(2) {
+  grid-column: 2; grid-row: 1;
+  background: rgba(0,255,136,0.04);
+  border-color: rgba(0,255,136,0.14);
+}
+.arch-step:nth-child(2)::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(0,255,136,0.5), transparent);
+}
+/* Card 3 — grande, canto inf esq */
+.arch-step:nth-child(3) { grid-column: 1; grid-row: 2; }
+/* Card 4 — pequeno, canto inf dir */
+.arch-step:nth-child(4) { grid-column: 2; grid-row: 2; }
+
+.arch-card-visual {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(0,255,136,0.07);
+  flex-shrink: 0;
+  line-height: 0;
+}
+.arch-card-visual svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.arch-step:nth-child(2) .arch-card-visual {
+  border-color: rgba(0,255,136,0.12);
+  background: rgba(0,255,136,0.04);
+}
+.arch-step-num {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: rgba(0,255,136,0.45);
+  letter-spacing: 0.15em;
+  margin-bottom: 14px;
+}
+
+.arch-step-icon {
+  width: 44px; height: 44px;
+  border: 1px solid rgba(0,255,136,0.18);
+  border-radius: 10px;
+  background: rgba(0,255,136,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  transition: .25s;
+}
+.arch-step:hover .arch-step-icon {
+  background: rgba(0,255,136,0.12);
+  box-shadow: 0 0 20px rgba(0,255,136,0.2);
+}
+.arch-step-icon svg {
+  width: 20px; height: 20px;
+  stroke: var(--green);
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arch-step-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 2rem;
+  color: var(--white);
+  letter-spacing: 0.02em;
+  margin-bottom: 12px;
+  line-height: 1;
+}
+.arch-step-desc {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.7;
+  font-weight: 300;
+  flex: 1;
+}
+.arch-step-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: var(--green);
+  border: 1px solid rgba(0,255,136,0.2);
+  background: rgba(0,255,136,0.05);
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin-top: 24px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  align-self: flex-start;
+}
+.arch-step-tag::before {
+  content: '';
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+
+/* ═══════════════════════════════════════════════
+   PRICING
+═══════════════════════════════════════════════ */
+#pricing .arch-header { margin-bottom: 80px; }
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+.plan {
+  background: var(--black);
+  padding: 56px 44px;
+  position: relative;
+  transition: background .25s;
+}
+.plan:hover { background: rgba(0,255,136,0.02); }
+.plan.featured {
+  background: var(--surface);
+  border: 1px solid rgba(0,255,136,0.3);
+  box-shadow: 0 0 80px rgba(0,255,136,0.06), inset 0 0 80px rgba(0,255,136,0.02);
+  margin: -1px;
+  z-index: 1;
+}
+.plan.featured:hover {
+  background: rgba(0,255,136,0.03);
+  box-shadow: 0 0 120px rgba(0,255,136,0.1);
+}
+.plan-badge {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: #000;
+  background: var(--green);
+  padding: 5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.plan-tier {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+.plan.featured .plan-tier { margin-top: 24px; }
+.plan-price-row { display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px; }
+.plan-curr { font-family: var(--mono); font-size: 0.8rem; color: var(--sub); }
+.plan-amount {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 4.5rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+.plan-period { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.plan-tagline { font-size: 0.75rem; color: var(--muted); margin-bottom: 36px; }
+.plan-divider { height: 1px; background: var(--border); margin-bottom: 32px; }
+.plan-list { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-bottom: 44px; }
+.plan-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--sub);
+  font-weight: 300;
+}
+.plan-list li svg { flex-shrink: 0; width: 14px; height: 14px; stroke: var(--green); fill: none; stroke-width: 2; margin-top: 1px; }
+.plan-list li.off { color: var(--muted); }
+.plan-list li.off svg { stroke: var(--muted); }
+.plan-btn {
+  display: block;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 14px;
+  border-radius: 2px;
+  text-decoration: none;
+  transition: .25s;
+  cursor: none;
+}
+.plan-btn-outline {
+  border: 1px solid var(--muted);
+  color: var(--sub);
+}
+.plan-btn-outline:hover {
+  border-color: rgba(0,255,136,0.3);
+  color: var(--green);
+}
+.plan-btn-solid {
+  background: var(--green);
+  color: #000;
+  box-shadow: 0 0 32px rgba(0,255,136,0.3);
+}
+.plan-btn-solid:hover {
+  background: var(--green-hi);
+  box-shadow: 0 0 56px rgba(0,255,136,0.5);
+}
+
+/* ═══════════════════════════════════════════════
+   FINAL CTA
+═══════════════════════════════════════════════ */
+#cta-final {
+  padding: 200px 48px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  z-index: 2;
+  background: var(--black);
+}
+#cta-final::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 1000px; height: 600px;
+  background: radial-gradient(ellipse, rgba(0,255,136,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+#cta-final::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,255,136,0.06);
+  pointer-events: none;
+  animation: ring-expand 4s ease-in-out infinite;
+}
+@keyframes ring-expand {
+  0%,100% { width:400px; height:400px; opacity:.3; }
+  50%      { width:600px; height:600px; opacity:0; }
+}
+
+.cta-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--green);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 1;
+}
+.cta-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(4rem, 10vw, 11rem);
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  color: var(--white);
+  margin-bottom: 48px;
+  position: relative;
+  z-index: 1;
+}
+.cta-title .green {
+  color: var(--green);
+  text-shadow: 0 0 80px rgba(0,255,136,0.4);
+}
+#cta-final .btn-primary {
+  font-size: 0.8rem;
+  padding: 18px 48px;
+  box-shadow: 0 0 60px rgba(0,255,136,0.4), 0 0 120px rgba(0,255,136,0.15);
+  position: relative;
+  z-index: 1;
+}
+.cta-note {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  margin-top: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════ */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 48px;
+  position: relative;
+  z-index: 2;
+  background: var(--black);
+}
+.footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.footer-logo {
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--white);
+  text-decoration: none;
+}
+.footer-logo em { color: var(--green); font-style: normal; }
+.footer-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+.footer-links a {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color .2s;
+}
+.footer-links a:hover { color: var(--white); }
+.footer-copy {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* ═══════════════════════════════════════════════
+   REVEAL
+═══════════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity .35s ease, transform .35s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-24px);
+  transition: opacity .35s ease, transform .35s ease;
+}
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+
+/* ═══════════════════════════════════════════════
+   MOBILE MENU
+═══════════════════════════════════════════════ */
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10,10,10,0.97);
+  backdrop-filter: blur(20px);
+  z-index: 800;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+}
+.mobile-overlay.open { display: flex; }
+.mobile-overlay a {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 3.5rem;
+  color: var(--white);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  transition: color .2s;
+}
+.mobile-overlay a:hover { color: var(--green); }
+.mobile-close-btn {
+  position: absolute;
+  top: 28px; right: 48px;
+  background: none;
+  border: none;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--sub);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: none;
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 1100px) {
+  .impact-grid { grid-template-columns: repeat(2,1fr); }
+  .arch-flow { grid-template-columns: 1fr; }
+  .arch-step:nth-child(1), .arch-step:nth-child(2),
+  .arch-step:nth-child(3), .arch-step:nth-child(4) { grid-column: 1; grid-row: auto; }
+  #features .section-inner { grid-template-columns: 1fr; gap: 60px; }
+  .features-left { position: static; }
+}
+
+@media (max-width: 768px) {
+  nav {
+    top: 12px;
+    width: calc(100% - 32px);
+  }
+  .section { padding: 100px 24px; }
+  .nav-right { display: none; }
+  .hamburger { display: flex; }
+  #hero { padding: 120px 24px 80px; }
+  .hero-metrics { display: none; }
+  .hero-headline { font-size: clamp(4rem, 18vw, 7rem); }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .plan.featured { margin: 0; }
+  .features-grid { grid-template-columns: 1fr; }
+  #cta-final { padding: 120px 24px; }
+  footer { padding: 40px 24px; }
+  .footer-inner { flex-direction: column; align-items: flex-start; }
+  .scroll-hint { left: 24px; }
+  #cursor, #cursor-ring { display: none; }
+  body { cursor: auto; }
+  .btn-primary, .btn-secondary, .plan-btn, .nav-cta { cursor: pointer; }
+}
+
+@media (max-width: 480px) {
+  .impact-grid { grid-template-columns: 1fr; }
+  .impact-cell { border-right: 1px solid var(--border); }
+  .hero-buttons { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- MOBILE OVERLAY -->
+<div class="mobile-overlay" id="mobileOverlay">
+  <button class="mobile-close-btn" id="mobileClose">[ fechar ]</button>
+  <a href="#features">Recursos</a>
+  <a href="#arch">Arquitetura</a>
+  <a href="#pricing">Planos</a>
+  <a href="#" class="btn-primary" style="font-size:1rem;padding:16px 40px;border-radius:2px;">Ativar agora</a>
+</div>
+
+<!-- ═══════════ NAVBAR ═══════════ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="logo">.bot<em>!</em></a>
+    <div class="nav-right">
+      <a href="#features" class="nav-link">Recursos</a>
+      <a href="#arch" class="nav-link">Como funciona</a>
+      <a href="#pricing" class="nav-link">Planos</a>
+      <a href="#" class="nav-cta">Fale conosco</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero">
+  <canvas id="grid-canvas"></canvas>
+
+  <div class="hero-inner">
+
+    <div class="status-bar reveal">
+      <span class="status-dot"></span>
+      Sistema ativo · <span id="exec-count">847</span> execuções agora
+    </div>
+
+    <!-- LOGO -->
+    <div class="hero-logo">
+      <svg id="logo-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve"
+        viewBox="0 0 18333.03 8984.62"
+        style="shape-rendering:geometricPrecision;text-rendering:geometricPrecision;image-rendering:optimizeQuality;fill-rule:evenodd;clip-rule:evenodd">
+        <defs>
+          <linearGradient id="logoGrad" gradientUnits="userSpaceOnUse" x1="1893.49" y1="6226.94" x2="16335.21" y2="6226.88">
+            <stop offset="0" style="stop-opacity:1;stop-color:#00B0CB"/>
+            <stop offset="0.560784" style="stop-opacity:1;stop-color:#00BDA4"/>
+            <stop offset="1" style="stop-opacity:1;stop-color:#00D282"/>
+          </linearGradient>
+        </defs>
+
+        <!-- FASE 1: apenas o stroke (sketch) — fill=none -->
+        <path id="logo-stroke"
+          fill="none"
+          stroke="url(#logoGrad)"
+          stroke-width="55"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          opacity="1"
+          d="M9896.38 5540.94c-20.94,94.59 -207.9,238.21 -295.79,238.21l-1029.67 0c-101.14,0 -213.59,-158.72 -196,-238.21l255.31 -1152.06c20.97,-94.6 207.92,-238.2 295.8,-238.2l1029.67 0c101.15,0 213.61,158.71 195.99,238.2l-255.31 1152.06zm-2635.1 148.64c-85.29,407.26 -61.71,514.85 132.67,760.75l145.8 184.42c164.01,207.47 295.52,276.63 695.09,276.63l1198.72 0c399.58,0 560.07,-69.16 811,-276.63l223.05 -184.42c297.38,-245.9 366.03,-353.49 451.32,-760.75l288.1 -1375.45c85.28,-407.24 61.72,-514.81 -132.68,-760.72l-145.79 -184.42c-164,-207.46 -295.53,-276.63 -695.11,-276.63l-1198.72 0c-399.57,0 -560.04,69.17 -810.98,276.63l-223.04 184.42c-297.4,245.91 -366.05,353.48 -451.34,760.72l-288.09 1375.45zm4605.66 -2017.73l-391.32 1814.86c-124.75,578.61 -165.07,555.87 237.93,1090.21 86.41,114.57 172.46,260.36 295.03,282.2 7.91,1.4 44.49,13.19 52.67,13.18l1306.2 -3.41c78.9,0 114.97,-19.33 180.46,-84.83l746.9 -743.42c187.61,-187.61 229.33,-261.49 58.08,-261.49l-1448.72 0c-289.72,0 -268.58,1.68 -209.86,-278.71l281.03 -1341.77 1082.52 0.43c176.52,0 237.37,-57.64 348.1,-168.37l610.52 -684.64c153.02,-161.04 196.49,-220.35 60.11,-221.28l-1873.65 -12.73 333.5 -1640.23c35.3,-131.79 -26.42,-157.02 -126.45,-106.82l-793.51 506.68c-444.12,256.42 -412.07,348.84 -527.01,777.82l-222.52 1062.31zm-9035.59 2389.68c-13.73,60.88 -22.36,203.94 8.82,259.38 136.51,242.56 395.94,505.84 474.68,522.73 41.18,8.83 82.19,23.67 124.69,23.64l2188.16 -1.9c124.91,-0.11 255.05,-139.44 447.43,-277.96l233.89 -168.42c230.06,-165.65 282.17,-219.4 321.48,-376.61 165.59,-662.74 318.34,-1381.28 456.47,-2050.02 34.7,-168.08 -32.94,-223.57 -178.14,-387.64l-252.79 -285.6c-220.96,-249.64 -247.4,-241.08 -700.09,-236.86l-677.65 6.36c-208.86,1.94 -598.4,2.46 -592.16,-25.37l366.7 -1635.84c23.55,-87.91 -11.61,-134.66 -105.35,-134.66l-898.62 -4.14c-114.11,0 -139.31,16.34 -168.84,126.53l-1048.68 4646.36zm1630.3 -1887.97c369.46,-1.37 810.14,-1.72 1180.88,-1.72 188.92,0 231.67,185.68 206.28,294.95l-267.63 1151.57c-21.96,94.56 -216.5,136.09 -266.05,137.19l-1037.9 23.57c-78.64,1.77 -195.07,-64.59 -171.65,-163.67 29.62,-125.29 319.66,-1441.79 356.07,-1441.89zm12854.88 -2563.38c51.75,-236.53 23.89,-322.18 -263.41,-322.18l-833.6 0 -887.71 3900.66c-48.97,215.22 23.66,261.23 232.63,261.23l626.96 0c200.26,0 294.09,-42.05 342.05,-261.23l783.07 -3578.48zm-2079.64 4311c17.7,-32.02 39.4,-59.02 66.26,-80.76 26.86,-21.73 58.86,-38.2 95.73,-49.03 36.85,-10.83 78.55,-16.03 155.85,-18.64 77.29,-2.6 190.18,-2.6 296.13,-2.51 105.95,0.1 204.95,0.3 277.26,6.27 72.31,5.97 117.94,17.72 150.74,36.05 32.79,18.35 52.77,43.3 64.41,79.91 11.64,36.61 14.93,84.9 10.82,141.87 -4.11,56.98 -15.61,122.62 -29.45,199.61 -13.85,77 -30.02,165.32 -49.78,249.02 -19.77,83.7 -43.14,162.76 -67.61,216.13 -24.48,53.37 -50.07,81.05 -77.54,101.29 -27.47,20.25 -56.83,33.08 -129.12,41.63 -72.3,8.55 -187.56,12.83 -308.2,14.96 -120.64,2.14 -246.66,2.14 -328.4,-0.11 -81.75,-2.25 -119.22,-6.73 -153.93,-20.05 -34.72,-13.31 -66.7,-35.45 -87.43,-67.48 -20.74,-32.03 -30.26,-73.94 -25.86,-151.37 4.39,-77.43 22.68,-190.38 40.85,-294.76 18.16,-104.37 36.18,-200.17 52.04,-266.59 15.85,-66.41 29.54,-103.42 47.23,-135.43zm-13847.83 0c17.7,-32.02 39.4,-59.02 66.26,-80.76 26.86,-21.73 58.86,-38.2 95.73,-49.03 36.85,-10.83 78.55,-16.03 155.85,-18.64 77.29,-2.6 190.18,-2.6 296.13,-2.51 105.95,0.1 204.95,0.3 277.26,6.27 72.31,5.97 117.94,17.72 150.74,36.05 32.79,18.35 52.77,43.3 64.41,79.91 11.64,36.61 14.93,84.9 10.82,141.87 -4.11,56.98 -15.61,122.62 -29.45,199.61 -13.85,77 -30.02,165.32 -49.78,249.02 -19.77,83.7 -43.14,162.76 -67.61,216.13 -24.48,53.37 -50.07,81.05 -77.54,101.29 -27.47,20.25 -56.83,33.08 -129.12,41.63 -72.3,8.55 -187.56,12.83 -308.2,14.96 -120.64,2.14 -246.66,2.14 -328.4,-0.11 -81.75,-2.25 -119.22,-6.73 -153.93,-20.05 -34.72,-13.31 -66.7,-35.45 -87.43,-67.48 -20.74,-32.03 -30.26,-73.94 -25.86,-151.37 4.39,-77.43 22.68,-190.38 40.85,-294.76 18.16,-104.37 36.18,-200.17 52.04,-266.59 15.85,-66.41 29.54,-103.42 47.23,-135.43z"/>
+
+        <!-- FASE 2: fill com gradiente — opacity animada por JS após sketch -->
+        <path id="logo-fill"
+          fill="url(#logoGrad)"
+          fill-rule="nonzero"
+          stroke="none"
+          opacity="0"
+          d="M9896.38 5540.94c-20.94,94.59 -207.9,238.21 -295.79,238.21l-1029.67 0c-101.14,0 -213.59,-158.72 -196,-238.21l255.31 -1152.06c20.97,-94.6 207.92,-238.2 295.8,-238.2l1029.67 0c101.15,0 213.61,158.71 195.99,238.2l-255.31 1152.06zm-2635.1 148.64c-85.29,407.26 -61.71,514.85 132.67,760.75l145.8 184.42c164.01,207.47 295.52,276.63 695.09,276.63l1198.72 0c399.58,0 560.07,-69.16 811,-276.63l223.05 -184.42c297.38,-245.9 366.03,-353.49 451.32,-760.75l288.1 -1375.45c85.28,-407.24 61.72,-514.81 -132.68,-760.72l-145.79 -184.42c-164,-207.46 -295.53,-276.63 -695.11,-276.63l-1198.72 0c-399.57,0 -560.04,69.17 -810.98,276.63l-223.04 184.42c-297.4,245.91 -366.05,353.48 -451.34,760.72l-288.09 1375.45zm4605.66 -2017.73l-391.32 1814.86c-124.75,578.61 -165.07,555.87 237.93,1090.21 86.41,114.57 172.46,260.36 295.03,282.2 7.91,1.4 44.49,13.19 52.67,13.18l1306.2 -3.41c78.9,0 114.97,-19.33 180.46,-84.83l746.9 -743.42c187.61,-187.61 229.33,-261.49 58.08,-261.49l-1448.72 0c-289.72,0 -268.58,1.68 -209.86,-278.71l281.03 -1341.77 1082.52 0.43c176.52,0 237.37,-57.64 348.1,-168.37l610.52 -684.64c153.02,-161.04 196.49,-220.35 60.11,-221.28l-1873.65 -12.73 333.5 -1640.23c35.3,-131.79 -26.42,-157.02 -126.45,-106.82l-793.51 506.68c-444.12,256.42 -412.07,348.84 -527.01,777.82l-222.52 1062.31zm-9035.59 2389.68c-13.73,60.88 -22.36,203.94 8.82,259.38 136.51,242.56 395.94,505.84 474.68,522.73 41.18,8.83 82.19,23.67 124.69,23.64l2188.16 -1.9c124.91,-0.11 255.05,-139.44 447.43,-277.96l233.89 -168.42c230.06,-165.65 282.17,-219.4 321.48,-376.61 165.59,-662.74 318.34,-1381.28 456.47,-2050.02 34.7,-168.08 -32.94,-223.57 -178.14,-387.64l-252.79 -285.6c-220.96,-249.64 -247.4,-241.08 -700.09,-236.86l-677.65 6.36c-208.86,1.94 -598.4,2.46 -592.16,-25.37l366.7 -1635.84c23.55,-87.91 -11.61,-134.66 -105.35,-134.66l-898.62 -4.14c-114.11,0 -139.31,16.34 -168.84,126.53l-1048.68 4646.36zm1630.3 -1887.97c369.46,-1.37 810.14,-1.72 1180.88,-1.72 188.92,0 231.67,185.68 206.28,294.95l-267.63 1151.57c-21.96,94.56 -216.5,136.09 -266.05,137.19l-1037.9 23.57c-78.64,1.77 -195.07,-64.59 -171.65,-163.67 29.62,-125.29 319.66,-1441.79 356.07,-1441.89zm12854.88 -2563.38c51.75,-236.53 23.89,-322.18 -263.41,-322.18l-833.6 0 -887.71 3900.66c-48.97,215.22 23.66,261.23 232.63,261.23l626.96 0c200.26,0 294.09,-42.05 342.05,-261.23l783.07 -3578.48zm-2079.64 4311c17.7,-32.02 39.4,-59.02 66.26,-80.76 26.86,-21.73 58.86,-38.2 95.73,-49.03 36.85,-10.83 78.55,-16.03 155.85,-18.64 77.29,-2.6 190.18,-2.6 296.13,-2.51 105.95,0.1 204.95,0.3 277.26,6.27 72.31,5.97 117.94,17.72 150.74,36.05 32.79,18.35 52.77,43.3 64.41,79.91 11.64,36.61 14.93,84.9 10.82,141.87 -4.11,56.98 -15.61,122.62 -29.45,199.61 -13.85,77 -30.02,165.32 -49.78,249.02 -19.77,83.7 -43.14,162.76 -67.61,216.13 -24.48,53.37 -50.07,81.05 -77.54,101.29 -27.47,20.25 -56.83,33.08 -129.12,41.63 -72.3,8.55 -187.56,12.83 -308.2,14.96 -120.64,2.14 -246.66,2.14 -328.4,-0.11 -81.75,-2.25 -119.22,-6.73 -153.93,-20.05 -34.72,-13.31 -66.7,-35.45 -87.43,-67.48 -20.74,-32.03 -30.26,-73.94 -25.86,-151.37 4.39,-77.43 22.68,-190.38 40.85,-294.76 18.16,-104.37 36.18,-200.17 52.04,-266.59 15.85,-66.41 29.54,-103.42 47.23,-135.43zm-13847.83 0c17.7,-32.02 39.4,-59.02 66.26,-80.76 26.86,-21.73 58.86,-38.2 95.73,-49.03 36.85,-10.83 78.55,-16.03 155.85,-18.64 77.29,-2.6 190.18,-2.6 296.13,-2.51 105.95,0.1 204.95,0.3 277.26,6.27 72.31,5.97 117.94,17.72 150.74,36.05 32.79,18.35 52.77,43.3 64.41,79.91 11.64,36.61 14.93,84.9 10.82,141.87 -4.11,56.98 -15.61,122.62 -29.45,199.61 -13.85,77 -30.02,165.32 -49.78,249.02 -19.77,83.7 -43.14,162.76 -67.61,216.13 -24.48,53.37 -50.07,81.05 -77.54,101.29 -27.47,20.25 -56.83,33.08 -129.12,41.63 -72.3,8.55 -187.56,12.83 -308.2,14.96 -120.64,2.14 -246.66,2.14 -328.4,-0.11 -81.75,-2.25 -119.22,-6.73 -153.93,-20.05 -34.72,-13.31 -66.7,-35.45 -87.43,-67.48 -20.74,-32.03 -30.26,-73.94 -25.86,-151.37 4.39,-77.43 22.68,-190.38 40.85,-294.76 18.16,-104.37 36.18,-200.17 52.04,-266.59 15.85,-66.41 29.54,-103.42 47.23,-135.43z"/>
+      </svg>
+    </div>
+
+        <!-- HEADLINE COM TYPEWRITER -->
+    <h1 class="hero-headline reveal" style="transition-delay:.12s">
+      <span class="headline-static">Sua empresa não nasceu para ser</span>
+      <span class="typewriter-line"><span id="typewriter-word" class="typewriter-word"></span><span class="typewriter-cursor">|</span></span>
+    </h1>
+
+    <div class="hero-sub reveal" style="transition-delay:.22s">
+      <p>
+        Assistentes virtuais com <strong>Inteligência Artificial</strong> treinados para operar como parte da sua equipe. Do primeiro contato ao fechamento da venda, <strong>sem pausa, sem falhas e 24 horas por dia!</strong>
+      </p>
+      <div class="hero-buttons">
+        <a href="#" class="btn-primary">
+          Ativar agora
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#arch" class="btn-secondary">Ver arquitetura</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-hint-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- ═══════════ MARQUEE ═══════════ -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack">
+    <!-- items duplicated by JS -->
+    <span class="marquee-item"><span class="marquee-sep">◆</span> <strong>IA não dorme</strong> <span class="marquee-sep">◆</span> Autonomia Operacional <span class="marquee-sep">◆</span> <strong>Automatize ou seja automatizado</strong> <span class="marquee-sep">◆</span> Execução contínua 24/7 <span class="marquee-sep">◆</span> <strong>Zero intervenção humana</strong> <span class="marquee-sep">◆</span> O futuro executa sozinho <span class="marquee-sep">◆</span> <strong>Infraestrutura que pensa</strong> <span class="marquee-sep">◆</span> Elimine fricção operacional</span>
+    <span class="marquee-item"><span class="marquee-sep">◆</span> <strong>IA não dorme</strong> <span class="marquee-sep">◆</span> Autonomia Operacional <span class="marquee-sep">◆</span> <strong>Automatize ou seja automatizado</strong> <span class="marquee-sep">◆</span> Execução contínua 24/7 <span class="marquee-sep">◆</span> <strong>Zero intervenção humana</strong> <span class="marquee-sep">◆</span> O futuro executa sozinho <span class="marquee-sep">◆</span> <strong>Infraestrutura que pensa</strong> <span class="marquee-sep">◆</span> Elimine fricção operacional</span>
+  </div>
+</div>
+
+<!-- ═══════════ IMPACT ═══════════ -->
+<section id="impact">
+  <div class="impact-grid">
+    <div class="impact-cell reveal">
+      <div class="impact-index">01 / 04</div>
+      <div class="impact-number" data-target="12000" data-prefix="+">0</div>
+      <div class="impact-label">Execuções diárias</div>
+      <div class="impact-desc">Tarefas processadas automaticamente, sem parar.</div>
+    </div>
+    <div class="impact-cell reveal" style="transition-delay:.08s">
+      <div class="impact-index">02 / 04</div>
+      <div class="impact-number" data-target="68" data-prefix="-" data-suffix="%">0</div>
+      <div class="impact-label">Tempo operacional</div>
+      <div class="impact-desc">Redução média em processos manuais recorrentes.</div>
+    </div>
+    <div class="impact-cell reveal" style="transition-delay:.16s">
+      <div class="impact-index">03 / 04</div>
+      <div class="impact-number" data-target="0" data-label-override="ZERO">0</div>
+      <div class="impact-label">Intervenção humana</div>
+      <div class="impact-desc">Fluxos completos gerenciados de ponta a ponta pela IA.</div>
+    </div>
+    <div class="impact-cell reveal" style="transition-delay:.24s">
+      <div class="impact-index">04 / 04</div>
+      <div class="impact-number" data-static="24/7">24/7</div>
+      <div class="impact-label">Processamento ativo</div>
+      <div class="impact-desc">Operação ininterrupta em qualquer fuso horário.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FEATURES ═══════════ -->
+<section id="features" class="section">
+  <div class="section-inner">
+
+    <div class="features-left reveal-left">
+      <div class="label">Capacidades</div>
+      <div class="display-title">
+        Feito para<br>
+        <span class="shatter-container"><span class="shatter-original" id="shatter-word">destruir</span></span> <span class="green">o manual.</span>
+      </div>
+      <p style="margin-top:24px">Cada recurso foi construído para dominar um ponto de fricção operacional. Juntos, formam uma infraestrutura autônoma de classe enterprise.</p>
+    </div>
+
+    <div class="features-grid">
+
+      <div class="feat-card reveal" style="transition-delay:.04s">
+        <div class="feat-number">001</div>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="feat-title">Execução Autônoma</div>
+        <div class="feat-desc">A .bot! opera sem supervisão. Detecta gatilhos, processa contexto e executa ações complexas em milissegundos.</div>
+      </div>
+
+      <div class="feat-card reveal" style="transition-delay:.08s">
+        <div class="feat-number">002</div>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        </div>
+        <div class="feat-title">Integração Total</div>
+        <div class="feat-desc">+200 conectores nativos. Seus sistemas falam entre si em tempo real — sem ETLs frágeis, sem middleware desnecessário.</div>
+      </div>
+
+      <div class="feat-card reveal" style="transition-delay:.12s">
+        <div class="feat-number">003</div>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div class="feat-title">Escala Instantânea</div>
+        <div class="feat-desc">De 100 para 10 milhões de execuções sem reconfiguração. A infraestrutura expande automaticamente com a demanda.</div>
+      </div>
+
+      <div class="feat-card reveal" style="transition-delay:.16s">
+        <div class="feat-number">004</div>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="feat-title">Monitoramento Contínuo</div>
+        <div class="feat-desc">Telemetria em tempo real de cada execução. Anomalias são detectadas e corrigidas antes de impactar sua operação.</div>
+      </div>
+
+      <div class="feat-card reveal" style="transition-delay:.20s">
+        <div class="feat-number">005</div>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/><path d="M22 2 12 12"/></svg>
+        </div>
+        <div class="feat-title">Aprendizado Adaptativo</div>
+        <div class="feat-desc">O modelo aprende com cada execução. Quanto mais opera, mais preciso e eficiente se torna — sem retreinamento manual.</div>
+      </div>
+
+      <div class="feat-card reveal" style="transition-delay:.24s">
+        <div class="feat-number">006</div>
+        <div class="feat-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="feat-title">Controle Absoluto</div>
+        <div class="feat-desc">SSO, RBAC granular, logs imutáveis e conformidade SOC 2. Autonomia total sem abrir mão de governança.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ARCHITECTURE ═══════════ -->
+<section id="arch" class="section">
+  <div class="section-inner">
+    <div class="arch-header reveal">
+      <div class="label" style="justify-content:center">Arquitetura</div>
+      <div class="display-title">
+        Como a IA<br><span class="green">executa.</span>
+      </div>
+      <p style="margin-top:16px;color:rgba(255,255,255,0.4);font-size:.85rem;font-weight:300">
+        Pipeline determinístico de quatro camadas. Cada dado que entra é transformado em ação real.
+      </p>
+    </div>
+
+    <div class="arch-flow reveal" style="transition-delay:.1s">
+
+      <!-- CARD 01 — Entrada de Dados -->
+      <div class="arch-step">
+        <div class="arch-card-visual" id="avis-1">
+          <!-- Rede neural / nós conectados -->
+          <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="ng1" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#00ff88" stop-opacity="0.15"/>
+                <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="200" height="120" fill="url(#ng1)"/>
+            <!-- Linhas de conexão -->
+            <line x1="30" y1="60" x2="80" y2="30" stroke="#00ff88" stroke-width="0.5" opacity="0.3"/>
+            <line x1="30" y1="60" x2="80" y2="60" stroke="#00ff88" stroke-width="0.5" opacity="0.3"/>
+            <line x1="30" y1="60" x2="80" y2="90" stroke="#00ff88" stroke-width="0.5" opacity="0.3"/>
+            <line x1="80" y1="30" x2="130" y2="20" stroke="#00ff88" stroke-width="0.5" opacity="0.25"/>
+            <line x1="80" y1="30" x2="130" y2="50" stroke="#00ff88" stroke-width="0.5" opacity="0.25"/>
+            <line x1="80" y1="60" x2="130" y2="50" stroke="#00ff88" stroke-width="0.5" opacity="0.25"/>
+            <line x1="80" y1="60" x2="130" y2="70" stroke="#00ff88" stroke-width="0.5" opacity="0.25"/>
+            <line x1="80" y1="90" x2="130" y2="70" stroke="#00ff88" stroke-width="0.5" opacity="0.25"/>
+            <line x1="80" y1="90" x2="130" y2="100" stroke="#00ff88" stroke-width="0.5" opacity="0.25"/>
+            <line x1="130" y1="20"  x2="175" y2="40" stroke="#00ff88" stroke-width="0.5" opacity="0.2"/>
+            <line x1="130" y1="50"  x2="175" y2="40" stroke="#00ff88" stroke-width="0.5" opacity="0.2"/>
+            <line x1="130" y1="70"  x2="175" y2="60" stroke="#00ff88" stroke-width="0.5" opacity="0.2"/>
+            <line x1="130" y1="100" x2="175" y2="80" stroke="#00ff88" stroke-width="0.5" opacity="0.2"/>
+            <!-- Nós -->
+            <circle cx="30"  cy="60"  r="5" fill="#00ff88" opacity="0.9"/>
+            <circle cx="80"  cy="30"  r="3.5" fill="#00bda4" opacity="0.8"/>
+            <circle cx="80"  cy="60"  r="3.5" fill="#00bda4" opacity="0.8"/>
+            <circle cx="80"  cy="90"  r="3.5" fill="#00bda4" opacity="0.8"/>
+            <circle cx="130" cy="20"  r="2.5" fill="#00b0cb" opacity="0.7"/>
+            <circle cx="130" cy="50"  r="2.5" fill="#00b0cb" opacity="0.7"/>
+            <circle cx="130" cy="70"  r="2.5" fill="#00b0cb" opacity="0.7"/>
+            <circle cx="130" cy="100" r="2.5" fill="#00b0cb" opacity="0.7"/>
+            <circle cx="175" cy="40"  r="4" fill="#00ff88" opacity="0.85"/>
+            <circle cx="175" cy="60"  r="4" fill="#00ff88" opacity="0.85"/>
+            <circle cx="175" cy="80"  r="4" fill="#00ff88" opacity="0.85"/>
+            <!-- Pulso animado no nó de entrada -->
+            <circle cx="30" cy="60" r="10" fill="none" stroke="#00ff88" stroke-width="0.8" opacity="0">
+              <animate attributeName="r" values="5;18" dur="1.8s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.6;0" dur="1.8s" repeatCount="indefinite"/>
+            </circle>
+          </svg>
+        </div>
+        <div class="arch-step-num">01</div>
+        <div class="arch-step-title">Entrada de Dados</div>
+        <div class="arch-step-desc">Webhooks, APIs, eventos e integrações nativas alimentam o pipeline em tempo real com contexto estruturado.</div>
+        <span class="arch-step-tag">Camada de Ingestão</span>
+      </div>
+
+      <!-- CARD 02 — Processamento IA (destaque) -->
+      <div class="arch-step">
+        <div class="arch-card-visual" id="avis-2">
+          <!-- Cérebro digital / circuito -->
+          <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="ng2" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="#00ff88" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#00b0cb" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="glow2">
+                <feGaussianBlur stdDeviation="2" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <rect width="320" height="140" fill="url(#ng2)"/>
+            <!-- Grade de circuito -->
+            <g opacity="0.12" stroke="#00ff88" stroke-width="0.5" fill="none">
+              <line x1="0" y1="35" x2="320" y2="35"/>
+              <line x1="0" y1="70" x2="320" y2="70"/>
+              <line x1="0" y1="105" x2="320" y2="105"/>
+              <line x1="53" y1="0" x2="53" y2="140"/>
+              <line x1="106" y1="0" x2="106" y2="140"/>
+              <line x1="160" y1="0" x2="160" y2="140"/>
+              <line x1="213" y1="0" x2="213" y2="140"/>
+              <line x1="267" y1="0" x2="267" y2="140"/>
+            </g>
+            <!-- Chips/blocos -->
+            <rect x="130" y="45" width="60" height="50" rx="4" fill="none" stroke="#00ff88" stroke-width="1.2" filter="url(#glow2)"/>
+            <rect x="138" y="53" width="44" height="34" rx="2" fill="rgba(0,255,136,0.08)"/>
+            <text x="160" y="74" text-anchor="middle" font-family="monospace" font-size="8" fill="#00ff88" opacity="0.9">AI</text>
+            <!-- Linhas de dados chegando -->
+            <line x1="0" y1="60" x2="130" y2="60" stroke="#00ff88" stroke-width="1" opacity="0.5">
+              <animate attributeName="stroke-dashoffset" values="130;0" dur="1.5s" repeatCount="indefinite"/>
+              <animate attributeName="stroke-dasharray" values="8 4" dur="0.1s" fill="freeze"/>
+            </line>
+            <line x1="0" y1="75" x2="130" y2="75" stroke="#00bda4" stroke-width="0.8" opacity="0.4">
+              <animate attributeName="stroke-dashoffset" values="130;0" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="stroke-dasharray" values="6 5" dur="0.1s" fill="freeze"/>
+            </line>
+            <!-- Linhas saindo -->
+            <line x1="190" y1="60" x2="320" y2="60" stroke="#00ff88" stroke-width="1" opacity="0.5">
+              <animate attributeName="stroke-dashoffset" values="130;0" dur="1.2s" repeatCount="indefinite"/>
+              <animate attributeName="stroke-dasharray" values="8 4" dur="0.1s" fill="freeze"/>
+            </line>
+            <line x1="190" y1="75" x2="320" y2="75" stroke="#00bda4" stroke-width="0.8" opacity="0.4">
+              <animate attributeName="stroke-dashoffset" values="130;0" dur="1.8s" repeatCount="indefinite"/>
+              <animate attributeName="stroke-dasharray" values="6 5" dur="0.1s" fill="freeze"/>
+            </line>
+            <!-- Nós de conexão -->
+            <circle cx="130" cy="60" r="3" fill="#00ff88" opacity="0.9"/>
+            <circle cx="130" cy="75" r="3" fill="#00bda4" opacity="0.8"/>
+            <circle cx="190" cy="60" r="3" fill="#00ff88" opacity="0.9"/>
+            <circle cx="190" cy="75" r="3" fill="#00bda4" opacity="0.8"/>
+            <!-- Pulse no chip -->
+            <rect x="130" y="45" width="60" height="50" rx="4" fill="none" stroke="#00ff88" stroke-width="0.5" opacity="0">
+              <animate attributeName="opacity" values="0.8;0" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="x" values="130;120" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="y" values="45;38" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="width" values="60;80" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="height" values="50;64" dur="2s" repeatCount="indefinite"/>
+            </rect>
+          </svg>
+        </div>
+        <div class="arch-step-num">02</div>
+        <div class="arch-step-title">Processamento IA</div>
+        <div class="arch-step-desc">O modelo analisa contexto, determina intenção e seleciona o plano de execução ótimo — em &lt;12ms. Nenhuma intervenção humana necessária para decidir o próximo passo.</div>
+        <span class="arch-step-tag">Camada de Inferência</span>
+      </div>
+
+      <!-- CARD 03 — Execução -->
+      <div class="arch-step">
+        <div class="arch-card-visual" id="avis-3">
+          <!-- Braço robótico / engrenagens -->
+          <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="ng3" cx="30%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="#00bda4" stop-opacity="0.15"/>
+                <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="220" height="120" fill="url(#ng3)"/>
+            <!-- Engrenagem grande -->
+            <g transform="translate(60,60)" opacity="0.7">
+              <animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="12s" repeatCount="indefinite" additive="sum"/>
+              <circle cx="0" cy="0" r="22" fill="none" stroke="#00ff88" stroke-width="1.5"/>
+              <circle cx="0" cy="0" r="8"  fill="rgba(0,255,136,0.1)" stroke="#00ff88" stroke-width="1"/>
+              <rect x="-3" y="-28" width="6" height="8" rx="1" fill="#00ff88"/>
+              <rect x="-3" y="20"  width="6" height="8" rx="1" fill="#00ff88"/>
+              <rect x="-28" y="-3" width="8" height="6" rx="1" fill="#00ff88"/>
+              <rect x="20"  y="-3" width="8" height="6" rx="1" fill="#00ff88"/>
+              <rect x="-21" y="-21" width="6" height="6" rx="1" fill="#00ff88" transform="rotate(45)"/>
+              <rect x="15"  y="-21" width="6" height="6" rx="1" fill="#00ff88" transform="rotate(45)"/>
+            </g>
+            <!-- Engrenagem menor -->
+            <g transform="translate(118,42)" opacity="0.55">
+              <animateTransform attributeName="transform" type="rotate" from="0 118 42" to="-360 118 42" dur="7s" repeatCount="indefinite" additive="sum"/>
+              <circle cx="0" cy="0" r="13" fill="none" stroke="#00bda4" stroke-width="1"/>
+              <circle cx="0" cy="0" r="5"  fill="rgba(0,189,164,0.1)" stroke="#00bda4" stroke-width="0.8"/>
+              <rect x="-2" y="-17" width="4" height="6" rx="1" fill="#00bda4"/>
+              <rect x="-2" y="11"  width="4" height="6" rx="1" fill="#00bda4"/>
+              <rect x="-17" y="-2" width="6" height="4" rx="1" fill="#00bda4"/>
+              <rect x="11"  y="-2" width="6" height="4" rx="1" fill="#00bda4"/>
+            </g>
+            <!-- Workers paralelos -->
+            <rect x="155" y="20"  width="40" height="14" rx="3" fill="none" stroke="#00ff88" stroke-width="0.8" opacity="0.6"/>
+            <rect x="155" y="42"  width="40" height="14" rx="3" fill="none" stroke="#00ff88" stroke-width="0.8" opacity="0.5"/>
+            <rect x="155" y="64"  width="40" height="14" rx="3" fill="none" stroke="#00ff88" stroke-width="0.8" opacity="0.4"/>
+            <rect x="155" y="86"  width="40" height="14" rx="3" fill="none" stroke="#00ff88" stroke-width="0.8" opacity="0.3"/>
+            <!-- Barra de progresso animada -->
+            <rect x="158" y="23"  rx="2" height="8" fill="#00ff88" opacity="0.7">
+              <animate attributeName="width" values="0;32;32" dur="2.1s" repeatCount="indefinite"/>
+            </rect>
+            <rect x="158" y="45"  rx="2" height="8" fill="#00bda4" opacity="0.6">
+              <animate attributeName="width" values="0;28;28" dur="1.7s" begin="0.3s" repeatCount="indefinite"/>
+            </rect>
+            <rect x="158" y="67"  rx="2" height="8" fill="#00b0cb" opacity="0.5">
+              <animate attributeName="width" values="0;34;34" dur="2.4s" begin="0.6s" repeatCount="indefinite"/>
+            </rect>
+            <rect x="158" y="89"  rx="2" height="8" fill="#00ff88" opacity="0.4">
+              <animate attributeName="width" values="0;20;20" dur="1.9s" begin="0.9s" repeatCount="indefinite"/>
+            </rect>
+          </svg>
+        </div>
+        <div class="arch-step-num">03</div>
+        <div class="arch-step-title">Execução</div>
+        <div class="arch-step-desc">Ações distribuídas em paralelo através de workers resilientes. Retries automáticos, fallbacks e garantia de entrega em qualquer escala.</div>
+        <span class="arch-step-tag">Camada de Execução</span>
+      </div>
+
+      <!-- CARD 04 — Monitoramento -->
+      <div class="arch-step">
+        <div class="arch-card-visual" id="avis-4">
+          <!-- Gráfico de telemetria / olho de IA -->
+          <svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="ng4" cx="70%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#00b0cb" stop-opacity="0.15"/>
+                <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="200" height="120" fill="url(#ng4)"/>
+            <!-- Eixos -->
+            <line x1="20" y1="95" x2="185" y2="95" stroke="#00ff88" stroke-width="0.5" opacity="0.3"/>
+            <line x1="20" y1="20" x2="20"  y2="95" stroke="#00ff88" stroke-width="0.5" opacity="0.3"/>
+            <!-- Linha de telemetria animada -->
+            <polyline points="20,75 45,60 65,70 85,35 100,50 120,30 140,45 160,25 185,40"
+              fill="none" stroke="#00ff88" stroke-width="1.5" opacity="0.8"
+              stroke-dasharray="300" stroke-dashoffset="300">
+              <animate attributeName="stroke-dashoffset" values="300;0" dur="2.5s" repeatCount="indefinite"/>
+            </polyline>
+            <!-- Área sob a curva -->
+            <polyline points="20,75 45,60 65,70 85,35 100,50 120,30 140,45 160,25 185,40 185,95 20,95"
+              fill="rgba(0,255,136,0.05)" stroke="none"/>
+            <!-- Ponto de scan -->
+            <circle r="4" fill="#00ff88" opacity="0.9">
+              <animateMotion dur="2.5s" repeatCount="indefinite"
+                path="M20,75 C30,65 55,65 65,70 S80,30 85,35 S110,50 120,30 S145,45 160,25 S180,40 185,40"/>
+              <animate attributeName="opacity" values="1;0.4;1" dur="0.5s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Anomalia detectada -->
+            <circle cx="85" cy="35" r="8" fill="none" stroke="#00ff88" stroke-width="0.8" opacity="0">
+              <animate attributeName="r" values="4;14" dur="1.5s" begin="2s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.8;0" dur="1.5s" begin="2s" repeatCount="indefinite"/>
+            </circle>
+          </svg>
+        </div>
+        <div class="arch-step-num">04</div>
+        <div class="arch-step-title">Monitoramento</div>
+        <div class="arch-step-desc">Feedback loop fechado. Cada resultado alimenta o modelo para otimização contínua e detecção de anomalias.</div>
+        <span class="arch-step-tag">Camada de Observabilidade</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ PRICING ═══════════ -->
+<section id="pricing" class="section" style="background:var(--surface)">
+  <div class="section-inner">
+    <div class="arch-header reveal">
+      <div class="label" style="justify-content:center">Infraestrutura</div>
+      <div class="display-title">Escolha seu<br><span class="green">nível de poder.</span></div>
+      <p style="margin-top:16px;color:var(--sub);font-size:.9rem;font-weight:300">
+        Sem contratos anuais obrigatórios. Comece agora, escale quando precisar.
+      </p>
+    </div>
+
+    <div class="pricing-grid reveal" style="transition-delay:.1s">
+
+      <!-- Starter -->
+      <div class="plan">
+        <div class="plan-tier">Starter</div>
+        <div class="plan-price-row">
+          <span class="plan-curr">R$</span>
+          <span class="plan-amount">0</span>
+        </div>
+        <div class="plan-tagline">Para sempre gratuito · sem cartão</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-list">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>1.000 execuções/mês</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>5 integrações ativas</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Dashboard básico</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Fluxos visuais</li>
+          <li class="off"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>IA contextual</li>
+          <li class="off"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Suporte prioritário</li>
+        </ul>
+        <a href="#" class="plan-btn plan-btn-outline">Criar conta</a>
+      </div>
+
+      <!-- Pro -->
+      <div class="plan featured">
+        <div class="plan-badge">⚡ Infraestrutura Recomendada</div>
+        <div class="plan-tier">Pro</div>
+        <div class="plan-price-row">
+          <span class="plan-curr">R$</span>
+          <span class="plan-amount">297</span>
+          <span class="plan-period">/mês</span>
+        </div>
+        <div class="plan-tagline">Cancele quando quiser · sem burocracia</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-list">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Execuções ilimitadas</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>+200 integrações nativas</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>IA contextual avançada</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Monitoramento em tempo real</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Relatórios de ROI</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Suporte 24h · até 10 usuários</li>
+        </ul>
+        <a href="#" class="plan-btn plan-btn-solid">Ativar agora</a>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="plan">
+        <div class="plan-tier">Enterprise</div>
+        <div class="plan-price-row">
+          <span class="plan-amount" style="font-size:2.5rem;letter-spacing:0">Sob<br>consulta</span>
+        </div>
+        <div class="plan-tagline">SLA personalizado · contrato anual</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-list">
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Tudo do plano Pro</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Usuários ilimitados</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Infraestrutura dedicada</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>SSO / SAML / RBAC</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Gerente de sucesso dedicado</li>
+          <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Onboarding e treinamento</li>
+        </ul>
+        <a href="#" class="plan-btn plan-btn-outline">Falar com vendas</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FINAL CTA ═══════════ -->
+<section id="cta-final">
+  <div class="container" style="max-width:1280px;margin:0 auto">
+    <div class="reveal">
+      <div class="cta-eyebrow">// próximo passo</div>
+      <div class="cta-title">
+        Pare de<br>
+        operar<br>
+        <span class="green">manualmente.</span>
+      </div>
+      <a href="#" class="btn-primary" style="font-size:.82rem;padding:18px 56px">
+        Automatizar agora
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <span class="cta-note">Setup em 5 minutos · sem cartão de crédito · cancele quando quiser</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="footer-logo">.bot<em>!</em></a>
+    <ul class="footer-links">
+      <li><a href="#">Produto</a></li>
+      <li><a href="#">Integrações</a></li>
+      <li><a href="#">Docs</a></li>
+      <li><a href="#">Blog</a></li>
+      <li><a href="#">Privacidade</a></li>
+    </ul>
+    <span class="footer-copy">© 2025 .bot! Inc.</span>
+  </div>
+</footer>
+
+
+
+<script>
+/* ─── CURSOR ─── */
+const cursor     = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let mx = -100, my = -100, rx = -100, ry = -100;
+
+window.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+});
+
+function animCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursor.style.left     = mx + 'px';
+  cursor.style.top      = my + 'px';
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top  = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+/* ─── NAVBAR SCROLL ─── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 30);
+}, { passive: true });
+
+/* ─── MOBILE MENU ─── */
+const hamburger     = document.getElementById('hamburger');
+const mobileOverlay = document.getElementById('mobileOverlay');
+const mobileClose   = document.getElementById('mobileClose');
+
+hamburger.addEventListener('click', () => mobileOverlay.classList.add('open'));
+mobileClose.addEventListener('click', () => mobileOverlay.classList.remove('open'));
+mobileOverlay.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => mobileOverlay.classList.remove('open'));
+});
+
+/* ─── GRID CANVAS ─── */
+(function () {
+  const canvas = document.getElementById('grid-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H;
+
+  const CELL    = 60;
+  const NODES   = [];
+  const PACKETS = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    buildNodes();
+  }
+
+  function buildNodes() {
+    NODES.length = 0;
+    const cols = Math.ceil(W / CELL) + 1;
+    const rows = Math.ceil(H / CELL) + 1;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        NODES.push({ x: c * CELL, y: r * CELL, glow: Math.random() < 0.04 ? Math.random() : 0 });
+      }
+    }
+    // Spawn data packets
+    if (PACKETS.length === 0) {
+      for (let i = 0; i < 4; i++) spawnPacket();
+    }
+  }
+
+  function spawnPacket() {
+    const horiz = Math.random() > 0.5;
+    const row   = Math.floor(Math.random() * (H / CELL)) * CELL;
+    const col   = Math.floor(Math.random() * (W / CELL)) * CELL;
+    PACKETS.push({
+      x: horiz ? 0 : col,
+      y: horiz ? row : 0,
+      dx: horiz ? 0.25 + Math.random() * 0.25 : 0,
+      dy: horiz ? 0 : 0.25 + Math.random() * 0.25,
+      alpha: 0.5 + Math.random() * 0.3,
+      size: 1.5 + Math.random() * 1.5,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Grid lines
+    const cols = Math.ceil(W / CELL) + 1;
+    const rows = Math.ceil(H / CELL) + 1;
+
+    ctx.strokeStyle = 'rgba(0,255,136,0.04)';
+    ctx.lineWidth = 1;
+    for (let c = 0; c < cols; c++) {
+      ctx.beginPath();
+      ctx.moveTo(c * CELL, 0);
+      ctx.lineTo(c * CELL, H);
+      ctx.stroke();
+    }
+    for (let r = 0; r < rows; r++) {
+      ctx.beginPath();
+      ctx.moveTo(0, r * CELL);
+      ctx.lineTo(W, r * CELL);
+      ctx.stroke();
+    }
+
+    // Nodes
+    NODES.forEach(n => {
+      if (n.glow > 0) {
+        n.glow -= 0.001;
+        if (n.glow < 0) n.glow = 0;
+      } else if (Math.random() < 0.00005) {
+        n.glow = 0.9;
+      }
+      const a = 0.08 + n.glow * 0.7;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.glow > 0.1 ? 2.5 : 1, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,255,136,${a})`;
+      ctx.fill();
+      if (n.glow > 0.2) {
+        const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, 16);
+        g.addColorStop(0, `rgba(0,255,136,${n.glow * 0.2})`);
+        g.addColorStop(1, 'transparent');
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 16, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+      }
+    });
+
+    // Packets
+    for (let i = PACKETS.length - 1; i >= 0; i--) {
+      const p = PACKETS[i];
+      p.x += p.dx;
+      p.y += p.dy;
+
+      // Trail
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,255,136,${p.alpha})`;
+      ctx.fill();
+
+      // Glow
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 5);
+      g.addColorStop(0, `rgba(0,255,136,${p.alpha * 0.3})`);
+      g.addColorStop(1, 'transparent');
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 5, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      if (p.x > W + 20 || p.y > H + 20) {
+        PACKETS.splice(i, 1);
+        spawnPacket();
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  draw();
+})();
+
+/* ─── SCROLL REVEAL ─── */
+const revealEls = document.querySelectorAll('.reveal, .reveal-left');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      revealObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+revealEls.forEach(el => revealObs.observe(el));
+
+/* ─── COUNTER ANIMATION ─── */
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+function animateCounter(el) {
+  if (el.dataset.static) return; // already set
+  const target   = parseInt(el.dataset.target, 10);
+  const prefix   = el.dataset.prefix  || '';
+  const suffix   = el.dataset.suffix  || '';
+  const override = el.dataset.labelOverride;
+  const dur      = 1800;
+  const start    = performance.now();
+
+  function tick(now) {
+    const t = Math.min((now - start) / dur, 1);
+    const v = Math.round(easeOutCubic(t) * target);
+    el.textContent = override && t >= 1 ? override : (prefix + v.toLocaleString('pt-BR') + suffix);
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+let countersStarted = false;
+const impactSection = document.getElementById('impact');
+new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting && !countersStarted) {
+    countersStarted = true;
+    document.querySelectorAll('.impact-number[data-target]').forEach(animateCounter);
+  }
+}, { threshold: 0.25 }).observe(impactSection);
+
+/* ─── SMOOTH SCROLL ─── */
+function smoothScrollTo(targetY, duration) {
+  const startY = window.scrollY;
+  const diff   = targetY - startY;
+  let start    = null;
+
+  // easeInOutCubic — aceleração suave na entrada e saída
+  function ease(t) {
+    return t < 0.5
+      ? 4 * t * t * t
+      : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function step(timestamp) {
+    if (!start) start = timestamp;
+    const elapsed  = timestamp - start;
+    const progress = Math.min(elapsed / duration, 1);
+    window.scrollTo(0, startY + diff * ease(progress));
+    if (progress < 1) requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
+}
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      const offsetTop = target.getBoundingClientRect().top + window.scrollY;
+      smoothScrollTo(offsetTop, 900); // 900ms — ajuste à vontade
+    }
+  });
+});
+/* ─── TYPEWRITER ─── */
+(function () {
+  // Cada entrada é a palavra + "..." já embutidos como uma string contínua
+  const words      = ['manual...', 'ultrapassada...', 'limitada...', 'comum...'];
+  const el         = document.getElementById('typewriter-word');
+  if (!el) return;
+
+  const SPEED_TYPE   = 85;  // ms por caractere ao escrever
+  const SPEED_DELETE = 45;  // ms por caractere ao apagar
+  const PAUSE_END    = 900; // pausa quando termina de escrever tudo
+  const PAUSE_NEXT   = 220; // pausa antes de começar próxima palavra
+
+  let wordIdx = 0;
+  let charIdx = 0;
+  let deleting = false;
+
+  function tick() {
+    const full = words[wordIdx];
+
+    if (!deleting) {
+      charIdx++;
+      el.textContent = full.slice(0, charIdx);
+
+      if (charIdx === full.length) {
+        // terminou de escrever — pausa e começa a apagar
+        setTimeout(() => { deleting = true; tick(); }, PAUSE_END);
+        return;
+      }
+      setTimeout(tick, SPEED_TYPE);
+
+    } else {
+      charIdx--;
+      el.textContent = full.slice(0, charIdx);
+
+      if (charIdx === 0) {
+        // terminou de apagar — próxima palavra
+        deleting = false;
+        wordIdx  = (wordIdx + 1) % words.length;
+        setTimeout(tick, PAUSE_NEXT);
+        return;
+      }
+      setTimeout(tick, SPEED_DELETE);
+    }
+  }
+
+  setTimeout(tick, 900);
+})();
+
+
+/* ─── SHATTER EFFECT — canvas particles ─── */
+(function () {
+  const wordEl = document.getElementById('shatter-word');
+  if (!wordEl) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  const EXPLODE_T = 1200;
+  const IMPLODE_T = 1000;
+  const GLOW_T    = 500;
+  const LOOP_GAP  = 1200;
+  const NUM_PARTS = 280;
+  const MAX_DIST  = 55;
+
+  let particles = [];
+  let animId    = null;
+
+  function resizeCanvas() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function getWordPixels() {
+    const r   = wordEl.getBoundingClientRect();
+    const tmp = document.createElement('canvas');
+    const cs  = window.getComputedStyle(wordEl);
+    tmp.width  = Math.ceil(r.width) + 4;
+    tmp.height = Math.ceil(r.height) + 4;
+    const tc  = tmp.getContext('2d');
+    tc.font        = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    tc.strokeStyle = '#00ff88';
+    tc.lineWidth   = 1.5;
+    tc.strokeText(wordEl.textContent, 2, Math.ceil(r.height) * 0.82);
+    const data = tc.getImageData(0, 0, tmp.width, tmp.height).data;
+    const pts  = [];
+    // Guarda coordenadas relativas ao DOCUMENTO (scroll-safe)
+    const ox = r.left + window.scrollX;
+    const oy = r.top  + window.scrollY;
+    for (let y = 0; y < tmp.height; y += 2)
+      for (let x = 0; x < tmp.width; x += 2)
+        if (data[(y * tmp.width + x) * 4 + 3] > 60)
+          pts.push({ x: ox + x, y: oy + y });
+    return pts;
+  }
+
+  // Converte coordenada de documento para viewport atual
+  function docToVP(x, y) {
+    return { x: x - window.scrollX, y: y - window.scrollY };
+  }
+
+  function spawnParticles() {
+    resizeCanvas();
+    const pts = getWordPixels();
+    particles = [];
+    for (let i = 0; i < NUM_PARTS; i++) {
+      const pt    = pts[Math.floor(Math.random() * pts.length)];
+      const angle = Math.random() * Math.PI * 2;
+      const dist  = Math.random() * MAX_DIST + 10; // deslocamento fixo: 10–65px
+      const size  = Math.random() * Math.random() * 4 + 0.5;
+      particles.push({
+        ox: pt.x, oy: pt.y,         // origem
+        dx: Math.cos(angle) * dist,  // deslocamento alvo
+        dy: Math.sin(angle) * dist,
+        x: pt.x, y: pt.y,           // posição atual
+        rot: 0,
+        drot: (Math.random() - 0.5) * Math.PI * 1.5,
+        size,
+        shape: Math.floor(Math.random() * 3),
+        w: Math.random() * 7 + 1,
+        h: Math.random() * 3 + 0.5,
+        color: Math.random() > 0.3 ? '#00ff88' : (Math.random() > 0.5 ? '#00bda4' : '#00b0cb'),
+      });
+    }
+  }
+
+  function drawParticle(p, alpha, glow) {
+    const vp = docToVP(p.x, p.y);
+    ctx.save();
+    ctx.translate(vp.x, vp.y);
+    ctx.rotate(p.rot);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle   = p.color;
+    ctx.strokeStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur  = glow || 4;
+    if (p.shape === 0) {
+      const s = p.size;
+      ctx.beginPath();
+      ctx.moveTo(0, -s); ctx.lineTo(s*.866, s*.5); ctx.lineTo(-s*.866, s*.5);
+      ctx.closePath(); ctx.fill();
+    } else if (p.shape === 1) {
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    } else {
+      ctx.lineWidth = Math.max(0.5, p.size * 0.4);
+      ctx.beginPath(); ctx.moveTo(-p.w/2, 0); ctx.lineTo(p.w/2, 0); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function easeOut(t)   { return 1 - Math.pow(1-t, 2.5); }
+  function easeInOut(t) { return t<.5 ? 2*t*t : -1+(4-2*t)*t; }
+
+  // FASE 1 — explode com deslocamento fixo
+  function phaseExplode(onDone) {
+    let t0 = null;
+    function frame(ts) {
+      if (!t0) t0 = ts;
+      const p = Math.min((ts - t0) / EXPLODE_T, 1);
+      const e = easeOut(p);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(pt => {
+        pt.x   = pt.ox + pt.dx * e;
+        pt.y   = pt.oy + pt.dy * e;
+        pt.rot = pt.drot * e;
+        drawParticle(pt, 0.9, 4);
+      });
+      if (p < 1) animId = requestAnimationFrame(frame);
+      else onDone();
+    }
+    animId = requestAnimationFrame(frame);
+  }
+
+  // FASE 2 — hold espalhado
+  function phaseHold(onDone) {
+    let t0 = null;
+    (function frame(ts) {
+      if (!t0) t0 = ts;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(pt => drawParticle(pt, 0.9, 4));
+      if (ts - t0 < HOLD_T) animId = requestAnimationFrame(frame);
+      else onDone();
+    })(performance.now());
+  }
+
+  // FASE 3 — implode: volta à origem formando a palavra
+  function phaseImplode(onDone) {
+    let t0 = null;
+    function frame(ts) {
+      if (!t0) t0 = ts;
+      const p = Math.min((ts - t0) / IMPLODE_T, 1);
+      const e = easeInOut(p);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // A partir de 75% do implode, a palavra HTML já aparece junto
+      if (p >= 0.75 && wordEl.style.opacity < '1') {
+        wordEl.style.transition = 'none';
+        wordEl.style.opacity    = '1';
+      }
+
+      particles.forEach(pt => {
+        pt.x   = pt.ox + pt.dx * (1 - e);
+        pt.y   = pt.oy + pt.dy * (1 - e);
+        pt.rot = pt.drot * (1 - e);
+        // fragmentos somem suavemente nos últimos 25%
+        const alpha = p > 0.75 ? 0.9 * (1 - (p - 0.75) / 0.25) : 0.9;
+        drawParticle(pt, alpha, 4);
+      });
+
+      if (p < 1) animId = requestAnimationFrame(frame);
+      else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        onDone();
+      }
+    }
+    animId = requestAnimationFrame(frame);
+  }
+
+  // FASE 4 — brilho final no HTML (stroke pulse)
+  function phaseGlow(onDone) {
+    wordEl.style.transition = 'filter 0.25s ease';
+    wordEl.style.filter     = 'drop-shadow(0 0 18px #00ff88)';
+    setTimeout(() => {
+      wordEl.style.filter     = 'drop-shadow(0 0 8px rgba(0,255,136,0.5))';
+      setTimeout(() => {
+        wordEl.style.transition = '';
+        onDone();
+      }, 300);
+    }, 250);
+  }
+
+  function runLoop() {
+    wordEl.style.transition = '';
+    wordEl.style.opacity    = '0';
+    if (animId) cancelAnimationFrame(animId);
+
+    setTimeout(() => {
+      spawnParticles();
+      phaseExplode(() =>
+        phaseImplode(() =>
+          phaseGlow(() =>
+            setTimeout(runLoop, LOOP_GAP)
+          )
+        )
+      );
+    }, 40);
+  }
+
+  setTimeout(runLoop, 1800);
+})();
+(function () {
+  const el = document.getElementById('exec-count');
+  if (!el) return;
+
+  let current = 847;
+
+  function flicker() {
+    // Variação aleatória: +1 a +4 na maioria, raro -1
+    const delta = Math.random() < 0.12
+      ? -Math.floor(Math.random() * 2 + 1)        // 12% chance: cai 1-2
+      : Math.floor(Math.random() * 4 + 1);         // 88% chance: sobe 1-4
+
+    current = Math.max(800, current + delta);
+
+    // Animação de flip rápida
+    el.style.transition = 'opacity 0.08s ease, transform 0.08s ease';
+    el.style.opacity    = '0.3';
+    el.style.transform  = 'translateY(-3px)';
+
+    setTimeout(() => {
+      el.textContent      = current.toLocaleString('pt-BR');
+      el.style.opacity    = '1';
+      el.style.transform  = 'translateY(0)';
+    }, 90);
+
+    // Intervalo variável: 400ms a 1800ms — parece orgânico
+    setTimeout(flicker, 400 + Math.random() * 1400);
+  }
+
+  setTimeout(flicker, 1200);
+})();
+(function () {
+  const SKETCH_DUR  = 4500;  // ms desenhando apenas as linhas
+  const PAUSE_MS    = 300;   // pausa após sketch antes de pintar
+  const FILL_DUR    = 1400;  // ms do fill entrando suavemente
+  const HOLD_DUR    = 3000;  // ms exibindo logo completa
+  const FADE_DUR    = 700;   // ms apagando tudo
+  const LOOP_GAP    = 500;   // ms antes de reiniciar
+
+  const strokeEl = document.getElementById('logo-stroke');
+  const fillEl   = document.getElementById('logo-fill');
+  if (!strokeEl || !fillEl) return;
+
+  function easeInOut(t) { return t < 0.5 ? 2*t*t : -1+(4-2*t)*t; }
+  function easeOut(t)   { return 1 - Math.pow(1-t, 2.8); }
+
+  /* ── 1. Sketch: desenha só as linhas ── */
+  function doSketch(cb) {
+    let len;
+    try { len = strokeEl.getTotalLength(); } catch(e) { len = 80000; }
+
+    strokeEl.style.transition       = 'none';
+    strokeEl.style.opacity          = '1';
+    strokeEl.style.strokeDasharray  = len;
+    strokeEl.style.strokeDashoffset = len;
+    fillEl.style.transition         = 'none';
+    fillEl.style.opacity            = '0';
+
+    let t0 = null;
+    function frame(ts) {
+      if (!t0) t0 = ts;
+      const p = Math.min((ts - t0) / SKETCH_DUR, 1);
+      strokeEl.style.strokeDashoffset = len * (1 - easeInOut(p));
+      if (p < 1) requestAnimationFrame(frame);
+      else cb();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ── 2. Fill: tinta preenchendo por dentro, stroke some junto ── */
+  function doFill(cb) {
+    let t0 = null;
+    function frame(ts) {
+      if (!t0) t0 = ts;
+      const p = Math.min((ts - t0) / FILL_DUR, 1);
+      const e = easeOut(p);
+
+      // fill entra suavemente
+      fillEl.style.opacity = e;
+
+      // stroke some ao mesmo tempo que o fill aparece
+      strokeEl.style.opacity = 1 - e;
+
+      if (p < 1) requestAnimationFrame(frame);
+      else {
+        fillEl.style.opacity   = '1';
+        strokeEl.style.opacity = '0';
+        cb();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ── 3. Fade-out de tudo ── */
+  function doFadeOut(cb) {
+    fillEl.style.transition   = `opacity ${FADE_DUR}ms ease`;
+    strokeEl.style.transition = `opacity ${FADE_DUR}ms ease`;
+    fillEl.style.opacity      = '0';
+    strokeEl.style.opacity    = '0';
+    setTimeout(() => {
+      fillEl.style.transition   = 'none';
+      strokeEl.style.transition = 'none';
+      cb();
+    }, FADE_DUR + 60);
+  }
+
+  /* ── Loop ── */
+  function run() {
+    doSketch(() => {
+      setTimeout(() => {
+        doFill(() => {
+          setTimeout(() => {
+            doFadeOut(() => {
+              setTimeout(run, LOOP_GAP);
+            });
+          }, HOLD_DUR);
+        });
+      }, PAUSE_MS);
+    });
+  }
+
+  setTimeout(run, 500);
+})();
+
+</script>
+</body>
+</html>
